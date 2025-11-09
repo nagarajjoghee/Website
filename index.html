@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automation Metrics for MOM</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Automation Metrics for MOM</h1>
+            <p class="subtitle">Track and monitor automation test metrics across projects</p>
+        </header>
+
+        <div class="dashboard-grid" id="dashboardGrid">
+            <!-- Project cards will be dynamically generated -->
+        </div>
+
+        <section class="input-section">
+            <h2 id="formTitle">Add New Metrics</h2>
+            <form id="metricsForm" class="metrics-form">
+                <input type="hidden" id="editMode" value="false">
+                <input type="hidden" id="editEntryIndex" value="">
+                <input type="hidden" id="editProject" value="">
+                
+                <div class="form-group">
+                    <label for="projectSelect">Project:</label>
+                    <select id="projectSelect" required>
+                        <option value="">Select a project</option>
+                        <option value="REIM">REIM</option>
+                        <option value="RMS">RMS</option>
+                        <option value="ReSA">ReSA</option>
+                        <option value="RPM">RPM</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="totalTests">Total Test Cases:</label>
+                        <input type="number" id="totalTests" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="passCount">Pass Count:</label>
+                        <input type="number" id="passCount" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="failCount">Fail Count:</label>
+                        <input type="number" id="failCount" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="manualExecutionTime">Manual Execution Time (minutes):</label>
+                        <input type="number" id="manualExecutionTime" min="0" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="executionTime">Automation Execution Time (minutes):</label>
+                        <input type="number" id="executionTime" min="0" step="0.01" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="executionDate">Execution Date:</label>
+                        <input type="date" id="executionDate" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="submitBtn">Add Metrics</button>
+                    <button type="button" class="btn btn-secondary" id="cancelEditBtn" style="display: none;">Cancel Edit</button>
+                    <button type="reset" class="btn btn-secondary">Clear Form</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="baseline-section">
+            <h2>Manage Baseline Test Case Counts</h2>
+            <div class="baseline-grid">
+                <div class="baseline-item" id="baselineREIM">
+                    <label>REIM:</label>
+                    <input type="number" class="baseline-input" data-project="REIM" value="200" min="0">
+                    <button class="btn btn-small btn-primary" onclick="updateBaseline('REIM')">Update</button>
+                </div>
+                <div class="baseline-item" id="baselineRMS">
+                    <label>RMS:</label>
+                    <input type="number" class="baseline-input" data-project="RMS" value="80" min="0">
+                    <button class="btn btn-small btn-primary" onclick="updateBaseline('RMS')">Update</button>
+                </div>
+                <div class="baseline-item" id="baselineReSA">
+                    <label>ReSA:</label>
+                    <input type="number" class="baseline-input" data-project="ReSA" value="50" min="0">
+                    <button class="btn btn-small btn-primary" onclick="updateBaseline('ReSA')">Update</button>
+                </div>
+                <div class="baseline-item" id="baselineRPM">
+                    <label>RPM:</label>
+                    <input type="number" class="baseline-input" data-project="RPM" value="40" min="0">
+                    <button class="btn btn-small btn-primary" onclick="updateBaseline('RPM')">Update</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="entries-section">
+            <h2>All Execution Entries</h2>
+            <div id="entriesContainer">
+                <!-- Entries will be dynamically generated -->
+            </div>
+        </section>
+
+        <section class="charts-section">
+            <h2>Historical Trends - All Apps Combined</h2>
+            <div class="charts-container">
+                <div class="chart-wrapper">
+                    <h3>Total Test Cases (All Apps)</h3>
+                    <canvas id="totalAllAppsChart"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <h3>Total, Passed & Failed Test Cases (Bar Chart - All Apps)</h3>
+                    <canvas id="passFailChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="charts-section">
+            <h2>Individual App Trends</h2>
+            <div class="charts-container">
+                <div class="chart-wrapper">
+                    <h3>REIM - Test Cases Trend</h3>
+                    <canvas id="reimChart"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <h3>RMS - Test Cases Trend</h3>
+                    <canvas id="rmsChart"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <h3>ReSA - Test Cases Trend</h3>
+                    <canvas id="resaChart"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <h3>RPM - Test Cases Trend</h3>
+                    <canvas id="rpmChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="charts-section">
+            <h2>Time Saved Analysis - All Apps</h2>
+            <div class="charts-container">
+                <div class="chart-wrapper">
+                    <h3>Time Saved (Hours) - All Apps</h3>
+                    <canvas id="savedTimeAllChart"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <h3>Time Saved Percentage - All Apps</h3>
+                    <canvas id="savedPercentageAllChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="charts-section">
+            <h2>Time Saved Analysis - Individual Apps</h2>
+            <div class="charts-container">
+                <div class="chart-wrapper">
+                    <h3>REIM - Time Saved (Hours & Percentage)</h3>
+                    <canvas id="reimSavedChart"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <h3>RMS - Time Saved (Hours & Percentage)</h3>
+                    <canvas id="rmsSavedChart"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <h3>ReSA - Time Saved (Hours & Percentage)</h3>
+                    <canvas id="resaSavedChart"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <h3>RPM - Time Saved (Hours & Percentage)</h3>
+                    <canvas id="rpmSavedChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="charts-section">
+            <h2>Additional Trends</h2>
+            <div class="charts-container">
+                <div class="chart-wrapper">
+                    <h3>Pass Rate Over Time (All Apps)</h3>
+                    <canvas id="passRateChart"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <h3>Execution Time Over Time (All Apps)</h3>
+                    <canvas id="executionTimeChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="data-management">
+            <h2>Data Management</h2>
+            <div class="data-actions">
+                <button id="exportBtn" class="btn btn-export">Export Data (JSON)</button>
+                <button id="exportCsvBtn" class="btn btn-export">Export Data (CSV)</button>
+                <label for="importFile" class="btn btn-import">
+                    Import Data
+                    <input type="file" id="importFile" accept=".json" style="display: none;">
+                </label>
+                <button id="clearDataBtn" class="btn btn-danger">Clear All Data</button>
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
